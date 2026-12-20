@@ -46,6 +46,14 @@ it("hsl.formatHsl() clamps to the expected range", () => {
   assert.strictEqual(hsl(420, 50, 50).formatHsl(), "hsl(60, 100%, 100%)");
 });
 
+it("hsl.formatHsl() and hsl.clamp() normalize non-finite and near-zero negative hues", () => {
+  for (const hue of [Infinity, -Infinity, NaN, -Number.EPSILON, -360]) {
+    const c = hsl(hue, 0.5, 0.4, 0.6);
+    assert.strictEqual(c.clamp().h, 0);
+    assert.strictEqual(c.formatHsl(), "hsla(0, 50%, 40%, 0.6)");
+  }
+});
+
 it("hsl.formatHex() formats as #rrggbb", () => {
   assert.strictEqual(hsl("#abcdef").formatHex(), "#abcdef");
   assert.strictEqual(hsl("hsl(60, 100%, 20%)").formatHex(), "#666600");
